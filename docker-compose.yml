@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   web-api-minio:
     container_name: web-api-minio

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
 
     <UserSecretsId>2a22edea-fc0e-451d-821c-a1db2b2cf09c</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
