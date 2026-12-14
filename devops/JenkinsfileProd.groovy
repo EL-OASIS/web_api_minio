@@ -103,8 +103,12 @@ pipeline {
                             set -eu
                             trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 
+                            export DOTNET_NOLOGO=true
+
                             test -f "$PROJECT_FILE"
-                            IMAGE_VERSION=$(dotnet msbuild "$PROJECT_FILE" -getProperty:Version)
+                            IMAGE_VERSION=$(dotnet msbuild "$PROJECT_FILE" -nologo -getProperty:Version |
+                                grep -Eo '^[0-9]+[.][0-9]+[.][0-9]+([.-][0-9A-Za-z.-]+)?$' |
+                                tail -n 1)
                             test -n "$IMAGE_VERSION"
                             IMAGE_TAG="$IMAGE_VERSION-prod"
                             export IMAGE_TAG

@@ -154,48 +154,54 @@ pipeline {
         }
 
         stage('Levantar App con Docker Compose') {
-            steps {
-                dir("${env.LOCAL_REPO_PATH}") {
-                    withCredentials([
-                        usernamePassword(
-                            credentialsId: 'github-token',
-                            usernameVariable: 'GIT_USERNAME',
-                            passwordVariable: 'GIT_PASSWORD'
-                        )
-                    ]) {
-                        sh '''
-                            set -eu
-                            trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+    steps {
+        dir("${env.LOCAL_REPO_PATH}") {
+            withCredentials([
+                usernamePassword(
+                    credentialsId: 'github-token',
+                    usernameVariable: 'GIT_USERNAME',
+                    passwordVariable: 'GIT_PASSWORD'
+                )
+            ]) {
+                sh '''
+                    set -eu
+                    trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
 
-                            test -f "$PROJECT_FILE"
-                            IMAGE_VERSION=$(dotnet msbuild "$PROJECT_FILE" -getProperty:Version)
-                            test -n "$IMAGE_VERSION"
-                            IMAGE_TAG="$IMAGE_VERSION-dev"
-                            export IMAGE_TAG
+                    export DOTNET_NOLOGO=true
 
-                            echo "📦 Versión a desplegar: $IMAGE_TAG"
-                            echo "🌍 Ambiente: $ENVIRONMENT"
+                    test -f "$PROJECT_FILE"
 
-                            echo "🔐 Iniciando sesión en GHCR..."
-                            printf '%s' "$GIT_PASSWORD" |
-                                docker login ghcr.io -u "$GIT_USERNAME" --password-stdin
+                    IMAGE_VERSION=$(dotnet msbuild "$PROJECT_FILE" -nologo -getProperty:Version |
+                        grep -Eo '^[0-9]+[.][0-9]+[.][0-9]+([.-][0-9A-Za-z.-]+)?$' |
+                        tail -n 1)
+                    test -n "$IMAGE_VERSION"
 
-                            echo "⬇️ Descargando imagen publicada..."
-                            if ! docker compose -p "$COMPOSE_PROJECT_NAME" pull; then
-                                echo "❌ No se pudo descargar la imagen con tag $IMAGE_TAG."
-                                exit 1
-                            fi
+                    IMAGE_TAG="$IMAGE_VERSION-dev"
+                    export IMAGE_TAG
 
-                            echo "🚀 Levantando contenedor actualizado..."
-                            docker compose -p "$COMPOSE_PROJECT_NAME" up -d --no-build --remove-orphans
+                    echo "📦 Versión a desplegar: $IMAGE_TAG"
+                    echo "🌍 Ambiente: $ENVIRONMENT"
 
-                            echo "📋 Estado de los contenedores:"
-                            docker compose -p "$COMPOSE_PROJECT_NAME" ps
-                            echo "✅ Despliegue de DESARROLLO completado"
-                        '''
-                    }
-                }
+                    echo "🔐 Iniciando sesión en GHCR..."
+                    printf '%s' "$GIT_PASSWORD" |
+                        docker login ghcr.io -u "$GIT_USERNAME" --password-stdin
+
+                    echo "⬇️ Descargando imagen publicada..."
+                    if ! docker compose -p "$COMPOSE_PROJECT_NAME" pull; then
+                        echo "❌ No se pudo descargar la imagen con tag $IMAGE_TAG."
+                        exit 1
+                    fi
+
+                    echo "🚀 Levantando contenedor actualizado..."
+                    docker compose -p "$COMPOSE_PROJECT_NAME" up -d --no-build --remove-orphans
+
+                    echo "📋 Estado de los contenedores:"
+                    docker compose -p "$COMPOSE_PROJECT_NAME" ps
+                    echo "✅ Despliegue de DESARROLLO completado"
+                '''
             }
         }
     }
+}
+}
 }
