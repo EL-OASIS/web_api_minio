@@ -2,12 +2,12 @@ pipeline {
     agent { label 'server4you-vps' }
 
     environment {
-        GIT_REPO           = 'https://github.com/jhromeroabx/web_api_minio.git'
+        GIT_REPO           = 'https://github.com/EL-OASIS/web_api_minio.git'
         GIT_BRANCH         = 'main'        
         LOCAL_REPO_PATH    = "/home/jhosep-epc/Documentos/PROYECTOS/web_api_minio"
         COMPOSE_PROJECT_NAME = 'web-api-minio'
         PROJECT_FILE = 'web_api_users.csproj'
-        REGISTRY_IMAGE = 'ghcr.io/jhromeroabx/web_api_minio'
+        REGISTRY_IMAGE = 'ghcr.io/el-oasis/web_api_minio'
         ENV_BACKUP_PATH   = '/opt/jenkins/envs/prod/.env_backup_web_api_minio_prod'
         ASPNETCORE_ENVIRONMENT = 'Production'
         ENVIRONMENT = 'production'
