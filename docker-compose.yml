@@ -2,7 +2,7 @@ services:
   web-api-minio:
     container_name: web-api-minio
     restart: always
-    image: ${REGISTRY_IMAGE:-ghcr.io/jhromeroabx/web_api_minio}:${IMAGE_TAG:-unset}
+    image: ${REGISTRY_IMAGE:-ghcr.io/el-oasis/web_api_minio}:${IMAGE_TAG:-unset}
     env_file:
       - .env
     environment:

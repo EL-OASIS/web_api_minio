@@ -2,12 +2,12 @@ pipeline {
     agent { label 'docker-agent' }
 
     environment {
-        GIT_REPO           = 'https://github.com/jhromeroabx/web_api_minio.git'
+        GIT_REPO           = 'https://github.com/EL-OASIS/web_api_minio.git'
         GIT_BRANCH         = 'develope'
         LOCAL_REPO_PATH    = "/home/diego-epc/Documentos/PROYECTOS/web_api_minio"
         COMPOSE_PROJECT_NAME = 'web-api-minio'
         PROJECT_FILE = 'web_api_users.csproj'
-        REGISTRY_IMAGE = 'ghcr.io/jhromeroabx/web_api_minio'
+        REGISTRY_IMAGE = 'ghcr.io/el-oasis/web_api_minio'
         ENV_BACKUP_PATH   = '/opt/jenkins/envs/dev/.env_backup_web_api_minio_dev'
         ASPNETCORE_ENVIRONMENT = 'Development'
         ENVIRONMENT = 'development'
